@@ -1,0 +1,495 @@
+<html class="scroll-smooth" lang="id">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1" name="viewport"/>
+  <title>
+   Quiz App dengan Login Sosial
+  </title>
+  <script src="https://cdn.tailwindcss.com">
+  </script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;display=swap" rel="stylesheet"/>
+  <style>
+   body {
+      font-family: 'Inter', sans-serif;
+    }
+  </style>
+ </head>
+ <body class="bg-gray-50 min-h-screen flex flex-col">
+  <header class="bg-white shadow-md">
+   <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+    <h1 class="text-2xl font-bold text-indigo-600">
+     QuizApp
+    </h1>
+    <nav>
+     <ul class="flex space-x-4 items-center">
+      <li>
+       <button class="flex items-center space-x-2 text-indigo-600 hover:text-indigo-800 font-semibold" id="btn-login">
+        <i class="fas fa-sign-in-alt">
+        </i>
+        <span>
+         Login
+        </span>
+       </button>
+      </li>
+      <li>
+       <button class="hidden flex items-center space-x-2 text-red-600 hover:text-red-800 font-semibold" id="btn-logout">
+        <i class="fas fa-sign-out-alt">
+        </i>
+        <span>
+         Logout
+        </span>
+       </button>
+      </li>
+     </ul>
+    </nav>
+   </div>
+  </header>
+  <main class="flex-grow container mx-auto px-4 py-6 max-w-4xl">
+   <section class="text-center" id="welcome-section">
+    <h2 class="text-3xl font-bold mb-4 text-gray-800">
+     Selamat Datang di QuizApp
+    </h2>
+    <p class="text-gray-600 mb-6">
+     Buat dan kerjakan quiz dengan mudah. Login untuk mulai membuat quiz dan melihat hasilnya.
+    </p>
+    <img alt="Ilustrasi orang sedang mengerjakan quiz di laptop dengan ekspresi fokus dan senang, latar belakang ruang belajar modern" class="mx-auto rounded-lg shadow-md" height="300" src="https://storage.googleapis.com/a1aa/image/602fabef-51e3-43d5-4c44-cf84688c7699.jpg" width="600"/>
+   </section>
+   <section class="hidden mt-10 bg-white p-6 rounded-lg shadow-md" id="quiz-creator">
+    <h3 class="text-2xl font-semibold mb-4 text-gray-800">
+     Buat Quiz Baru
+    </h3>
+    <form class="space-y-6" id="quiz-form">
+     <div>
+      <label class="block text-gray-700 font-semibold mb-1" for="quiz-title">
+       Judul Quiz
+      </label>
+      <input class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" id="quiz-title" name="quiz-title" placeholder="Masukkan judul quiz" required="" type="text"/>
+     </div>
+     <div class="space-y-6" id="questions-container">
+      <!-- Pertanyaan akan ditambahkan di sini -->
+     </div>
+     <button class="inline-flex items-center space-x-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-4 py-2 rounded-md" id="add-question-btn" type="button">
+      <i class="fas fa-plus">
+      </i>
+      <span>
+       Tambah Pertanyaan
+      </span>
+     </button>
+     <div>
+      <button class="bg-green-600 hover:bg-green-700 text-white font-semibold px-6 py-3 rounded-md w-full" type="submit">
+       Simpan Quiz
+      </button>
+     </div>
+    </form>
+   </section>
+   <section class="mt-10" id="quiz-list-section">
+    <h3 class="text-2xl font-semibold mb-4 text-gray-800">
+     Daftar Quiz
+    </h3>
+    <div class="space-y-4" id="quiz-list">
+     <!-- Daftar quiz akan muncul di sini -->
+    </div>
+   </section>
+   <section class="hidden mt-10 bg-white p-6 rounded-lg shadow-md max-w-3xl mx-auto" id="quiz-play-section">
+    <h3 class="text-2xl font-semibold mb-4 text-gray-800" id="quiz-play-title">
+    </h3>
+    <form class="space-y-6" id="quiz-play-form">
+     <div class="space-y-6" id="quiz-play-questions">
+     </div>
+     <button class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-6 py-3 rounded-md w-full" type="submit">
+      Kirim Jawaban
+     </button>
+    </form>
+    <div class="mt-6 p-4 bg-green-100 text-green-800 rounded-md hidden" id="quiz-result">
+    </div>
+   </section>
+  </main>
+  <!-- Modal Login -->
+  <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden" id="login-modal">
+   <div class="bg-white rounded-lg shadow-lg max-w-md w-full p-6 relative">
+    <button aria-label="Tutup modal login" class="absolute top-3 right-3 text-gray-500 hover:text-gray-700 text-xl font-bold" id="close-login-modal">
+     ×
+    </button>
+    <h2 class="text-2xl font-semibold mb-4 text-gray-800 text-center">
+     Login ke QuizApp
+    </h2>
+    <div class="space-y-4">
+     <button class="w-full flex items-center justify-center space-x-3 border border-gray-300 rounded-md px-4 py-3 hover:bg-gray-100" id="login-google">
+      <img alt="Logo Google berwarna merah, hijau, kuning dan biru" class="w-6 h-6" height="24" src="https://storage.googleapis.com/a1aa/image/62453330-3ea4-4a5c-c4b4-adc29ccef766.jpg" width="24"/>
+      <span class="font-semibold text-gray-700">
+       Login dengan Google
+      </span>
+     </button>
+     <button class="w-full flex items-center justify-center space-x-3 border border-gray-300 rounded-md px-4 py-3 hover:bg-gray-100" id="login-discord">
+      <img alt="Logo Discord berwarna biru muda dengan ikon controller game" class="w-6 h-6" height="24" src="https://storage.googleapis.com/a1aa/image/d49cd58c-b167-4af0-3082-0c97bcaeee27.jpg" width="24"/>
+      <span class="font-semibold text-gray-700">
+       Login dengan Discord
+      </span>
+     </button>
+     <button class="w-full flex items-center justify-center space-x-3 border border-gray-300 rounded-md px-4 py-3 hover:bg-gray-100" id="login-github">
+      <img alt="Logo GitHub hitam putih dengan ikon kucing" class="w-6 h-6" height="24" src="https://storage.googleapis.com/a1aa/image/3d65a83f-8271-4986-a7f2-d616d1d92d65.jpg" width="24"/>
+      <span class="font-semibold text-gray-700">
+       Login dengan GitHub
+      </span>
+     </button>
+    </div>
+   </div>
+  </div>
+  <script>
+   // Simulasi login sosial (Google, Discord, GitHub)
+    // Karena ini hanya frontend, login sosial hanya simulasi dengan prompt nama user
+    // Data user disimpan di localStorage
+
+    const btnLogin = document.getElementById('btn-login');
+    const btnLogout = document.getElementById('btn-logout');
+    const loginModal = document.getElementById('login-modal');
+    const closeLoginModal = document.getElementById('close-login-modal');
+    const loginGoogle = document.getElementById('login-google');
+    const loginDiscord = document.getElementById('login-discord');
+    const loginGithub = document.getElementById('login-github');
+
+    const welcomeSection = document.getElementById('welcome-section');
+    const quizCreatorSection = document.getElementById('quiz-creator');
+    const quizListSection = document.getElementById('quiz-list-section');
+    const quizListDiv = document.getElementById('quiz-list');
+
+    const quizForm = document.getElementById('quiz-form');
+    const addQuestionBtn = document.getElementById('add-question-btn');
+    const questionsContainer = document.getElementById('questions-container');
+
+    const quizPlaySection = document.getElementById('quiz-play-section');
+    const quizPlayTitle = document.getElementById('quiz-play-title');
+    const quizPlayQuestions = document.getElementById('quiz-play-questions');
+    const quizPlayForm = document.getElementById('quiz-play-form');
+    const quizResult = document.getElementById('quiz-result');
+
+    let currentUser = null;
+    let quizzes = JSON.parse(localStorage.getItem('quizzes')) || [];
+    let currentPlayingQuiz = null;
+
+    // Fungsi untuk update UI login/logout
+    function updateLoginUI() {
+      if (currentUser) {
+        btnLogin.classList.add('hidden');
+        btnLogout.classList.remove('hidden');
+        quizCreatorSection.classList.remove('hidden');
+        welcomeSection.classList.add('hidden');
+      } else {
+        btnLogin.classList.remove('hidden');
+        btnLogout.classList.add('hidden');
+        quizCreatorSection.classList.add('hidden');
+        welcomeSection.classList.remove('hidden');
+        quizPlaySection.classList.add('hidden');
+        quizResult.classList.add('hidden');
+      }
+      renderQuizList();
+    }
+
+    // Simpan user ke localStorage
+    function saveUser(user) {
+      localStorage.setItem('quizapp-user', JSON.stringify(user));
+    }
+
+    // Load user dari localStorage
+    function loadUser() {
+      const user = localStorage.getItem('quizapp-user');
+      if (user) {
+        currentUser = JSON.parse(user);
+      }
+    }
+
+    // Simpan quizzes ke localStorage
+    function saveQuizzes() {
+      localStorage.setItem('quizzes', JSON.stringify(quizzes));
+    }
+
+    // Render daftar quiz
+    function renderQuizList() {
+      quizListDiv.innerHTML = '';
+      if (quizzes.length === 0) {
+        quizListDiv.innerHTML =
+          '<p class="text-gray-600">Belum ada quiz yang dibuat.</p>';
+        return;
+      }
+      quizzes.forEach((quiz, index) => {
+        const card = document.createElement('div');
+        card.className =
+          'bg-white p-4 rounded-lg shadow-md flex flex-col sm:flex-row sm:justify-between sm:items-center';
+        card.innerHTML = `
+          <div>
+            <h4 class="text-lg font-semibold text-gray-800">${quiz.title}</h4>
+            <p class="text-gray-600 text-sm mt-1">Dibuat oleh: ${quiz.author}</p>
+            <p class="text-gray-600 text-sm mt-1">Jumlah Pertanyaan: ${quiz.questions.length}</p>
+          </div>
+          <div class="mt-4 sm:mt-0 flex space-x-2">
+            <button data-index="${index}" class="btn-play bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-md font-semibold flex items-center space-x-2">
+              <i class="fas fa-play"></i><span>Mulai</span>
+            </button>
+            ${
+              currentUser && currentUser.name === quiz.author
+                ? `<button data-index="${index}" class="btn-delete bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-md font-semibold flex items-center space-x-2">
+                    <i class="fas fa-trash-alt"></i><span>Hapus</span>
+                  </button>`
+                : ''
+            }
+          </div>
+        `;
+        quizListDiv.appendChild(card);
+      });
+
+      // Tambah event listener tombol play
+      document.querySelectorAll('.btn-play').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          const idx = e.currentTarget.getAttribute('data-index');
+          startQuiz(idx);
+        });
+      });
+
+      // Tambah event listener tombol hapus
+      document.querySelectorAll('.btn-delete').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          const idx = e.currentTarget.getAttribute('data-index');
+          if (
+            confirm(
+              `Yakin ingin menghapus quiz "${quizzes[idx].title}"? Tindakan ini tidak bisa dibatalkan.`
+            )
+          ) {
+            quizzes.splice(idx, 1);
+            saveQuizzes();
+            renderQuizList();
+          }
+        });
+      });
+    }
+
+    // Mulai quiz
+    function startQuiz(index) {
+      currentPlayingQuiz = quizzes[index];
+      quizPlayTitle.textContent = currentPlayingQuiz.title;
+      quizPlayQuestions.innerHTML = '';
+      quizResult.classList.add('hidden');
+      quizPlaySection.classList.remove('hidden');
+      quizCreatorSection.classList.add('hidden');
+      welcomeSection.classList.add('hidden');
+
+      currentPlayingQuiz.questions.forEach((q, i) => {
+        const questionDiv = document.createElement('div');
+        questionDiv.className = 'space-y-2';
+        questionDiv.innerHTML = `
+          <p class="font-semibold text-gray-800">Pertanyaan ${i + 1}: ${q.question}</p>
+          <div class="space-y-1">
+            ${q.options
+              .map(
+                (opt, idx) => `
+              <label class="flex items-center space-x-2 cursor-pointer">
+                <input type="radio" name="q${i}" value="${idx}" required class="form-radio text-indigo-600" />
+                <span class="text-gray-700">${opt}</span>
+              </label>
+            `
+              )
+              .join('')}
+          </div>
+        `;
+        quizPlayQuestions.appendChild(questionDiv);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Tangani submit quiz play
+    quizPlayForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const formData = new FormData(quizPlayForm);
+      let score = 0;
+      currentPlayingQuiz.questions.forEach((q, i) => {
+        const answer = formData.get(`q${i}`);
+        if (answer !== null && parseInt(answer) === q.answer) {
+          score++;
+        }
+      });
+      quizResult.textContent = `Kamu mendapatkan skor ${score} dari ${currentPlayingQuiz.questions.length}.`;
+      quizResult.classList.remove('hidden');
+      window.scrollTo({ top: quizResult.offsetTop - 20, behavior: 'smooth' });
+    });
+
+    // Tambah pertanyaan baru di form buat quiz
+    function addQuestionInput(questionData = null) {
+      const questionIndex = questionsContainer.children.length;
+      const questionDiv = document.createElement('div');
+      questionDiv.className = 'border border-gray-300 rounded-md p-4 relative bg-gray-50';
+
+      questionDiv.innerHTML = `
+        <button type="button" class="remove-question absolute top-2 right-2 text-red-600 hover:text-red-800 font-bold text-lg" aria-label="Hapus pertanyaan">&times;</button>
+        <label class="block font-semibold text-gray-700 mb-1" for="question-${questionIndex}">Pertanyaan ${questionIndex + 1}</label>
+        <input type="text" id="question-${questionIndex}" name="question-${questionIndex}" required placeholder="Masukkan pertanyaan" class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 mb-3" value="${questionData ? questionData.question : ''}" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-gray-700 font-semibold mb-1" for="option0-${questionIndex}">Opsi 1</label>
+            <input type="text" id="option0-${questionIndex}" name="option0-${questionIndex}" required placeholder="Jawaban pilihan 1" class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" value="${questionData ? questionData.options[0] : ''}" />
+          </div>
+          <div>
+            <label class="block text-gray-700 font-semibold mb-1" for="option1-${questionIndex}">Opsi 2</label>
+            <input type="text" id="option1-${questionIndex}" name="option1-${questionIndex}" required placeholder="Jawaban pilihan 2" class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" value="${questionData ? questionData.options[1] : ''}" />
+          </div>
+          <div>
+            <label class="block text-gray-700 font-semibold mb-1" for="option2-${questionIndex}">Opsi 3</label>
+            <input type="text" id="option2-${questionIndex}" name="option2-${questionIndex}" required placeholder="Jawaban pilihan 3" class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" value="${questionData ? questionData.options[2] : ''}" />
+          </div>
+          <div>
+            <label class="block text-gray-700 font-semibold mb-1" for="option3-${questionIndex}">Opsi 4</label>
+            <input type="text" id="option3-${questionIndex}" name="option3-${questionIndex}" required placeholder="Jawaban pilihan 4" class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" value="${questionData ? questionData.options[3] : ''}" />
+          </div>
+        </div>
+        <div class="mt-3">
+          <label class="block text-gray-700 font-semibold mb-1" for="answer-${questionIndex}">Jawaban Benar</label>
+          <select id="answer-${questionIndex}" name="answer-${questionIndex}" required class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="" disabled selected>Pilih jawaban benar</option>
+            <option value="0" ${questionData && questionData.answer === 0 ? 'selected' : ''}>Opsi 1</option>
+            <option value="1" ${questionData && questionData.answer === 1 ? 'selected' : ''}>Opsi 2</option>
+            <option value="2" ${questionData && questionData.answer === 2 ? 'selected' : ''}>Opsi 3</option>
+            <option value="3" ${questionData && questionData.answer === 3 ? 'selected' : ''}>Opsi 4</option>
+          </select>
+        </div>
+      `;
+
+      questionsContainer.appendChild(questionDiv);
+
+      // Event hapus pertanyaan
+      questionDiv.querySelector('.remove-question').addEventListener('click', () => {
+        questionDiv.remove();
+        updateQuestionLabels();
+      });
+    }
+
+    // Update label pertanyaan setelah hapus
+    function updateQuestionLabels() {
+      Array.from(questionsContainer.children).forEach((child, idx) => {
+        const label = child.querySelector('label[for^="question-"]');
+        label.textContent = `Pertanyaan ${idx + 1}`;
+        label.setAttribute('for', `question-${idx}`);
+
+        child.querySelector('input[id^="question-"]').id = `question-${idx}`;
+        child.querySelector('input[id^="question-"]').name = `question-${idx}`;
+
+        for (let i = 0; i < 4; i++) {
+          const optionInput = child.querySelector(`input[id="option${i}-${idx}"], input[id^="option${i}-"]`);
+          if (optionInput) {
+            optionInput.id = `option${i}-${idx}`;
+            optionInput.name = `option${i}-${idx}`;
+          }
+        }
+
+        const answerSelect = child.querySelector('select[id^="answer-"]');
+        if (answerSelect) {
+          answerSelect.id = `answer-${idx}`;
+          answerSelect.name = `answer-${idx}`;
+        }
+      });
+    }
+
+    // Tangani tambah pertanyaan
+    addQuestionBtn.addEventListener('click', () => {
+      addQuestionInput();
+    });
+
+    // Tangani submit buat quiz
+    quizForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = quizForm['quiz-title'].value.trim();
+      if (!title) {
+        alert('Judul quiz harus diisi.');
+        return;
+      }
+      const questionDivs = Array.from(questionsContainer.children);
+      if (questionDivs.length === 0) {
+        alert('Tambahkan minimal satu pertanyaan.');
+        return;
+      }
+      const questions = [];
+      for (let i = 0; i < questionDivs.length; i++) {
+        const qDiv = questionDivs[i];
+        const questionText = qDiv.querySelector(`input[name="question-${i}"]`).value.trim();
+        if (!questionText) {
+          alert(`Pertanyaan ke-${i + 1} belum diisi.`);
+          return;
+        }
+        const options = [];
+        for (let j = 0; j < 4; j++) {
+          const opt = qDiv.querySelector(`input[name="option${j}-${i}"]`).value.trim();
+          if (!opt) {
+            alert(`Opsi ${j + 1} pada pertanyaan ke-${i + 1} belum diisi.`);
+            return;
+          }
+          options.push(opt);
+        }
+        const answerSelect = qDiv.querySelector(`select[name="answer-${i}"]`);
+        if (!answerSelect.value) {
+          alert(`Pilih jawaban benar pada pertanyaan ke-${i + 1}.`);
+          return;
+        }
+        const answer = parseInt(answerSelect.value);
+        questions.push({ question: questionText, options, answer });
+      }
+
+      const newQuiz = {
+        title,
+        questions,
+        author: currentUser.name,
+        id: Date.now(),
+      };
+      quizzes.push(newQuiz);
+      saveQuizzes();
+      quizForm.reset();
+      questionsContainer.innerHTML = '';
+      alert('Quiz berhasil disimpan!');
+      renderQuizList();
+    });
+
+    // Login modal open/close
+    btnLogin.addEventListener('click', () => {
+      loginModal.classList.remove('hidden');
+    });
+    closeLoginModal.addEventListener('click', () => {
+      loginModal.classList.add('hidden');
+    });
+    loginModal.addEventListener('click', (e) => {
+      if (e.target === loginModal) {
+        loginModal.classList.add('hidden');
+      }
+    });
+
+    // Simulasi login sosial
+    function socialLogin(provider) {
+      const name = prompt(`Masukkan nama pengguna untuk login dengan ${provider}:`);
+      if (name && name.trim().length > 0) {
+        currentUser = { name: name.trim(), provider };
+        saveUser(currentUser);
+        loginModal.classList.add('hidden');
+        updateLoginUI();
+        alert(`Berhasil login sebagai ${currentUser.name} via ${provider}`);
+      } else {
+        alert('Nama pengguna tidak boleh kosong.');
+      }
+    }
+
+    loginGoogle.addEventListener('click', () => socialLogin('Google'));
+    loginDiscord.addEventListener('click', () => socialLogin('Discord'));
+    loginGithub.addEventListener('click', () => socialLogin('GitHub'));
+
+    // Logout
+    btnLogout.addEventListener('click', () => {
+      if (confirm('Yakin ingin logout?')) {
+        currentUser = null;
+        localStorage.removeItem('quizapp-user');
+        quizPlaySection.classList.add('hidden');
+        quizResult.classList.add('hidden');
+        updateLoginUI();
+      }
+    });
+
+    // Inisialisasi
+    loadUser();
+    updateLoginUI();
+  </script>
+ </body>
+</html>
